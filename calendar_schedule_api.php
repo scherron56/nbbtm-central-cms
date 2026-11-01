@@ -109,7 +109,7 @@ function parseFlag(string $key): int
 
 $action = $_REQUEST['action'] ?? '';
 $writeActions = ['save_service', 'delete_service', 'save_exception', 'delete_exception', 'save_reminder', 'delete_reminder',
-    'save_program_schedule', 'save_program_exception', 'delete_program_exception'];
+    'save_program_schedule', 'save_program_exception', 'delete_program_exception', 'save_monthly_theme'];
 if (in_array($action, $writeActions, true) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
     fail('This action requires a POST request.', 405);
 }
@@ -117,6 +117,34 @@ if (in_array($action, $writeActions, true) && $_SERVER['REQUEST_METHOD'] !== 'PO
 $programTransaction = false;
 try {
     switch ($action) {
+        case 'list_monthly_themes':
+            $rows = $db->query(
+                "SELECT DATE_FORMAT(month_start, '%Y-%m') AS theme_month, monthly_theme
+                 FROM calendar_monthly_themes ORDER BY month_start DESC"
+            )->fetch_all(MYSQLI_ASSOC);
+            respond(200, ['status' => 'success', 'data' => $rows]);
+
+        case 'save_monthly_theme':
+            $themeMonth = $_POST['theme_month'] ?? '';
+            if (!is_string($themeMonth) || !preg_match('/^\d{4}-(0[1-9]|1[0-2])$/D', $themeMonth)
+                || (int)substr($themeMonth, 0, 4) < 1900 || (int)substr($themeMonth, 0, 4) > 2200) {
+                fail('Select a valid theme month between January 1900 and December 2200.');
+            }
+            $theme = $_POST['monthly_theme'] ?? '';
+            if (!is_string($theme) || trim($theme) === '' || mb_strlen(trim($theme)) > 255) {
+                fail('Monthly theme is required and must be 255 characters or fewer.');
+            }
+            $theme = trim($theme);
+            $monthStart = $themeMonth . '-01';
+            $stmt = $db->prepare(
+                'INSERT INTO calendar_monthly_themes (month_start, monthly_theme) VALUES (?, ?)
+                 ON DUPLICATE KEY UPDATE monthly_theme = ?'
+            );
+            $stmt->bind_param('sss', $monthStart, $theme, $theme);
+            $stmt->execute();
+            $stmt->close();
+            respond(200, ['status' => 'success', 'message' => 'Monthly theme saved for ' . $themeMonth . '.']);
+
         case 'list_program_schedules':
             $rows = $db->query(
                 'SELECT s.*, p.prg_evnt_name,

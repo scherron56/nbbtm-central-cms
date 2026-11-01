@@ -52,6 +52,27 @@ if (!isAdmin()) {
 
   <div id="statusMessage" class="card schedule-status" role="status"></div>
 
+  <div class="card" style="margin-bottom:1.5rem;">
+    <h3>Monthly Themes</h3>
+    <p class="muted">Save a theme for a specific month and year. It appears on both public and members' calendars and in newly generated calendar PDFs.
+      Saving an existing month updates that month's theme; other years and months remain unchanged. Past themes stay in this archive.</p>
+    <form id="monthlyThemeForm" class="schedule-form">
+      <div>
+        <label for="theme_month">Month and year</label>
+        <input id="theme_month" name="theme_month" type="month" min="1900-01" max="2200-12" value="<?= date('Y-m') ?>" required>
+      </div>
+      <div style="grid-column: span 2;">
+        <label for="monthly_theme">Monthly theme</label>
+        <input id="monthly_theme" name="monthly_theme" maxlength="255" required>
+      </div>
+      <div class="form-actions"><button type="submit" class="btn btn-primary">Save Theme</button></div>
+    </form>
+    <table class="data-table">
+      <thead><tr><th>Month</th><th>Theme</th><th>Actions</th></tr></thead>
+      <tbody id="monthlyThemesBody"><tr><td colspan="3">Loading...</td></tr></tbody>
+    </table>
+  </div>
+
   <div class="card" id="programCalendar" style="margin-bottom:1.5rem;">
     <h3>Program / Event Calendar Days</h3>
     <p class="muted">Create activities and set their date range in <a href="events.php">Event Management</a>, then choose their calendar days here.
@@ -297,6 +318,7 @@ if (!isAdmin()) {
   let reminders = [];
   let programSchedules = [];
   let programExceptions = [];
+  let monthlyThemes = [];
   const ORDINALS = { '1': '1st', '2': '2nd', '3': '3rd', '4': '4th', '5': '5th', '-1': 'Last' };
 
   const $ = (id) => document.getElementById(id);
@@ -333,6 +355,40 @@ if (!isAdmin()) {
   };
   const fmtDateTime = (dt) => dt ? `${dt.slice(0, 10)} ${fmtTime(dt.slice(11, 16))}` : '';
   const toLocalInput = (dt) => dt ? dt.slice(0, 16).replace(' ', 'T') : '';
+
+  async function loadMonthlyThemes() {
+    monthlyThemes = (await api('list_monthly_themes')).data;
+    $('monthlyThemesBody').innerHTML = monthlyThemes.length ? monthlyThemes.map((theme) => `<tr>
+      <td>${esc(theme.theme_month)}</td><td>${esc(theme.monthly_theme)}</td>
+      <td><button type="button" class="btn btn-sm btn-secondary" data-edit-theme="${esc(theme.theme_month)}">Edit</button></td>
+      </tr>`).join('') : '<tr><td colspan="3">No monthly themes saved.</td></tr>';
+  }
+
+  function selectMonthlyTheme() {
+    const theme = monthlyThemes.find((item) => item.theme_month === $('theme_month').value);
+    $('monthly_theme').value = theme ? theme.monthly_theme : '';
+  }
+
+  $('theme_month').addEventListener('change', selectMonthlyTheme);
+  $('monthlyThemesBody').addEventListener('click', (ev) => {
+    const month = ev.target.dataset.editTheme;
+    if (!month) return;
+    $('theme_month').value = month;
+    selectMonthlyTheme();
+    $('monthlyThemeForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('monthly_theme').focus();
+  });
+  $('monthlyThemeForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const button = ev.target.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      const res = await api('save_monthly_theme', new FormData(ev.target));
+      showStatus(res.message);
+      await loadMonthlyThemes();
+    } catch (err) { showStatus(err.message, false); }
+    finally { button.disabled = false; }
+  });
 
   const programTitle = (s) => s.prg_evnt_name + (s.activity_scheduled ? ' - ' + s.activity_scheduled : '');
   const programDays = (s) => s.calendar_weekdays === null ? 'Continuous'
@@ -771,7 +827,8 @@ if (!isAdmin()) {
   toggleReplacementFields();
   toggleRecurrenceFields();
   toggleProgramDays();
-  Promise.all([loadServices(), loadExceptions(), loadReminders(), loadProgramSchedules(), loadProgramExceptions()])
+  Promise.all([loadServices(), loadExceptions(), loadReminders(), loadProgramSchedules(), loadProgramExceptions(),
+    loadMonthlyThemes().then(selectMonthlyTheme)])
     .catch((err) => showStatus(err.message, false));
 })();
 </script>

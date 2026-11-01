@@ -15,6 +15,46 @@ PDFs are never overwritten: duplicate custom names become `Name (2).pdf`,
 
 ## Calendar formatting
 
+### Archived monthly themes
+
+In **Admin > Calendar Schedule > Monthly Themes**, select a month and year,
+enter a theme (up to 255 characters), and click **Save Theme**. The archive lists
+all saved months, newest first; **Edit** loads a previous month for correction.
+Saving an existing month replaces that month's text, not themes from other
+months or years. This preserves one current theme per year/month, not a revision
+history of corrections. No delete action is provided.
+
+Themes are public: they appear below the month heading on both the public and
+members' calendar and on each themed month's page in the Three Month Calendar
+PDF. Themes use a light-gold banner with a purple border and bold purple text
+to stand out from calendar entries. Months without themes have no extra heading. Previously generated PDFs
+are unchanged; generate a new report after saving a theme.
+Calendar week rows are slightly shorter to keep all six weeks and the theme
+heading on one landscape page per month.
+
+Before deploying the changed PHP files and compiled report, run this migration
+**once** from the repository root using your normal database credentials:
+
+```sh
+mysql nbbtm_central < config/migrations/2026-10-28_calendar_monthly_themes.sql
+```
+
+Deploy `config/mysql/calendar_month_grid.sql` with the migration; it is sourced
+by the migration to add `monthly_theme` to the calendar procedure output.
+The new `calendar_monthly_themes` table uses the month's first date as its
+primary key and stores `monthly_theme`, `created_at`, and `updated_at`.
+It does not modify existing services, events, or calendar entries.
+
+Deploy `calendar.php`, `calendar_schedule.php`, and `calendar_schedule_api.php`
+together. Recompile `reports/three_month_calendar.jrxml` with the application's
+compiler and deploy both the JRXML and `reports/three_month_calendar.jasper`.
+Existing report parameters do not change.
+
+If a saved calendar PDF is missing services or events, generate a new report
+after deploying the compiled template. PDFs in the generated-report list are
+snapshots; opening an old file does not rerun the calendar query or refresh its
+contents.
+
 ### 12-hour times
 
 The shared calendar procedure formats start/end times as `h:mm AM/PM` for

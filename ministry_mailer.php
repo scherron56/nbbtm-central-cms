@@ -354,8 +354,7 @@ tinymce.init({
   height: 320,
   menubar: false,
   plugins: 'lists link code',
-  toolbar: 'undo redo | blocks fontsize | bold italic underline | forecolor backcolor | alignleft aligncenter alignright | bullist numlist | link clean',
-  fontsize_formats: '10px 12px 14px 16px 18px 20px 24px 28px 32px',
+  toolbar: 'undo redo | blocks fontfamily fontsizeinput | bold italic underline | forecolor backcolor | alignleft aligncenter alignright | bullist numlist | link clean',
   content_style: 'body { font-family: Arial, sans-serif; font-size: 15px; color: #334155; line-height: 1.6; }',
   setup: function(editor) {
     editor.on('change', function() {

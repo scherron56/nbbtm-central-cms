@@ -131,6 +131,19 @@ for ($m = 1; $m <= 12; $m++) {
     }
     .calendar-logo { display: block; width: 80px; height: auto; }
     .calendar-heading .calendar-title { margin: 0; color: #28089a; text-align: center; }
+    .calendar-theme {
+      text-align: center;
+      color: #28089a;
+      background: #fef3c7;
+      border: 2px solid #28089a;
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin: 0 0 1rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
     .calendar-scroll { overflow-x: auto; }
     .calendar-grid { width: 100%; min-width: 760px; border-collapse: collapse; table-layout: fixed; }
     .calendar-grid th {
@@ -209,6 +222,9 @@ for ($m = 1; $m <= 12; $m++) {
     <?php if ($loadError): ?>
       <p class="calendar-notice error"><?= htmlspecialchars($loadError) ?></p>
     <?php else: ?>
+      <?php if (($weeks[0]['monthly_theme'] ?? '') !== ''): ?>
+        <p class="calendar-theme"><strong>Monthly Theme:</strong> <?= htmlspecialchars($weeks[0]['monthly_theme']) ?></p>
+      <?php endif; ?>
       <?php ob_start(); ?>
       <div class="calendar-scroll">
         <table class="calendar-grid">

@@ -31,6 +31,7 @@ BEGIN
         SET v_month_index = v_month_index + 1;
     END WHILE;
     SELECT g.month_start, g.month_label, g.week_index,
+        COALESCE(MAX(t.monthly_theme), '') AS monthly_theme,
         MAX(CASE WHEN g.weekday = 0 THEN COALESCE(CAST(DAY(g.calendar_date) AS CHAR), '') END) AS sun_day,
         MAX(CASE WHEN g.weekday = 0 THEN COALESCE(d.entries, '') END) AS sun_entries,
         MAX(CASE WHEN g.weekday = 1 THEN COALESCE(CAST(DAY(g.calendar_date) AS CHAR), '') END) AS mon_day,
@@ -47,6 +48,7 @@ BEGIN
         MAX(CASE WHEN g.weekday = 6 THEN COALESCE(d.entries, '') END) AS sat_entries
     FROM tmp_calendar_grid g
     LEFT JOIN tmp_calendar_days d ON d.calendar_date = g.calendar_date
+    LEFT JOIN calendar_monthly_themes t ON t.month_start = g.month_start
     GROUP BY g.month_start, g.month_label, g.week_index
     ORDER BY g.month_start, g.week_index;
     DROP TEMPORARY TABLE tmp_calendar_days, tmp_calendar_raw, tmp_calendar_entries, tmp_calendar_grid;
