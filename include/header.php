@@ -35,6 +35,7 @@ $mustChangePassword = !empty($_SESSION['must_change_password']);
 
         <?php if ($isLoggedIn && isMember()): ?>
           <li><a href="member_documents.php" class="<?= ($currentPage === 'member_documents.php') ? 'active' : '' ?>">NBBTM Documents</a></li>
+          <li><a href="ministry_manager.php" class="<?= ($currentPage === 'ministry_manager.php') ? 'active' : '' ?>">Ministries &amp; Operations</a></li>
 
         <?php elseif ($isLoggedIn && (isAdmin() || isDeveloper())): ?>
           <!-- Full Admin & Developer Navigation -->

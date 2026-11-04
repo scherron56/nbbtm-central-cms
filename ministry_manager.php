@@ -65,6 +65,23 @@ $canEdit = canEdit();
       border: none; font-size: 1.5rem; font-weight: bold; color: #64748b; cursor: pointer;
     }
     .modal-close:hover { color: #dc2626; }
+    .ministry-document-list { display: grid; gap: 0.75rem; }
+    .ministry-document-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 0.75rem;
+    }
+    .ministry-document-row span { display: block; color: #64748b; font-size: 0.85rem; overflow-wrap: anywhere; }
+    .ministry-document-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .ministry-document-upload { margin: 0 0 1rem; padding: 1rem; background: #f8fafc; box-shadow: none; }
+    .ministry-document-upload input { margin-bottom: 0.75rem; }
+    @media (max-width: 640px) {
+      .ministry-document-row { align-items: flex-start; flex-direction: column; }
+    }
   </style>
 
   <script>
@@ -198,11 +215,13 @@ $canEdit = canEdit();
 
             // Generate view button for all roles, Edit/Delete for editors
             let viewBtn = `<a href="#" class="link-btn view-btn" data-id="${row.min_comm_id}">View</a>`;
+            let documentsBtn = `<a href="#" class="link-btn documents-btn" data-id="${row.min_comm_id}">Documents</a>`;
             let actionsHtml = CAN_EDIT ? `
-              ${viewBtn} | 
+              ${viewBtn} |
+              ${documentsBtn} |
               <a href="#" class="link-btn edit-btn" data-id="${row.min_comm_id}">Edit</a> | 
               <a href="#" class="link-btn delete-btn" style="color: #dc2626;" data-id="${row.min_comm_id}">Delete</a>
-            ` : viewBtn;
+            ` : `${viewBtn} | ${documentsBtn}`;
 
             html += `
               <tr>
@@ -222,10 +241,8 @@ $canEdit = canEdit();
       }
 
       // 5. View Details Click Handler (Opens Modal)
-      tableBody.on('click', '.view-btn', function(e) {
-        e.preventDefault();
+      function openCommitteeDetails(id, showDocuments) {
         clearStatusMessage();
-        const id = $(this).data('id');
         
         $.ajax({
           url: 'ministry_api.php',
@@ -238,6 +255,11 @@ $canEdit = canEdit();
               $('#modal-comm-name').text(d.min_comm_name);
               $('#modal-desc').text(d.description ? d.description : 'No description provided.');
               $('#modal-mission').text(d.mission_purpose ? d.mission_purpose : 'No mission or purpose recorded.');
+              if (showDocuments) {
+                loadMinistryDocuments(id);
+              } else {
+                $('#ministry-documents-section').addClass('hidden');
+              }
               $('#view-details-modal').removeClass('hidden');
             } else {
               showStatusMessage('Could not load details.', 'error');
@@ -247,6 +269,97 @@ $canEdit = canEdit();
             showStatusMessage('Server error while retrieving details.', 'error');
           }
         });
+      }
+
+      tableBody.on('click', '.view-btn', function(e) {
+        e.preventDefault();
+        openCommitteeDetails($(this).data('id'), false);
+      });
+
+      tableBody.on('click', '.documents-btn', function(e) {
+        e.preventDefault();
+        openCommitteeDetails($(this).data('id'), true);
+      });
+
+      async function loadMinistryDocuments(ministryId) {
+        const $section = $('#ministry-documents-section');
+        const $list = $('#ministry-documents-list');
+        $('#ministry-document-group-id').val(ministryId);
+        $section.removeClass('hidden');
+        $list.text('Loading documents...');
+        try {
+          const response = await fetch(`ministry_api.php?action=get_ministry_documents&id=${encodeURIComponent(ministryId)}`, {
+            credentials: 'same-origin'
+          });
+          const result = await response.json();
+          if (!response.ok || result.status !== 'success') {
+            throw new Error(result.message || 'Documents could not be loaded.');
+          }
+          const documents = result.data;
+          if (!documents.length) {
+            $list.html('<p>No documents have been uploaded for this group.</p>');
+            return;
+          }
+          $list.html(`<div class="ministry-document-list">${documents.map((document) => `
+            <div class="ministry-document-row">
+              <div><strong>${escapeHtml(document.document_short_name || document.document_name)}</strong>
+                <span>${escapeHtml(document.document_name)} · ${Number(document.document_size / 1024).toFixed(1)} KB</span></div>
+              <div class="ministry-document-actions">
+                <a class="btn btn-sm btn-secondary" href="include/document_reader.php?document_id=${Number(document.document_id)}" target="_blank" rel="noopener">Read</a>
+                <a class="btn btn-sm btn-primary" href="include/download_document.php?document_id=${Number(document.document_id)}">Download</a>
+                ${CAN_EDIT ? `<button type="button" class="btn btn-sm btn-danger delete-ministry-document" data-id="${Number(document.document_id)}">Delete</button>` : ''}
+              </div>
+            </div>`).join('')}</div>`);
+        } catch (error) {
+          $list.text(error.message);
+        }
+      }
+
+      $('#ministry-document-upload-form').on('submit', async function(e) {
+        e.preventDefault();
+        if (!CAN_EDIT) return;
+        const form = this;
+        const button = form.querySelector('button[type="submit"]');
+        button.disabled = true;
+        try {
+          const response = await fetch('ministry_api.php?action=upload_ministry_documents', {
+            method: 'POST',
+            body: new FormData(form),
+            credentials: 'same-origin'
+          });
+          const result = await response.json();
+          if (!response.ok || result.status !== 'success') {
+            throw new Error(result.message || 'The documents could not be uploaded.');
+          }
+          showStatusMessage(escapeHtml(result.message), 'success');
+          const ministryId = $('#ministry-document-group-id').val();
+          form.reset();
+          await loadMinistryDocuments(ministryId);
+        } catch (error) {
+          showStatusMessage(escapeHtml(error.message), 'error');
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      $('#ministry-documents-list').on('click', '.delete-ministry-document', async function() {
+        if (!CAN_EDIT || !confirm('Delete this document? This cannot be undone.')) return;
+        const data = new FormData();
+        data.set('min_comm_id', $('#ministry-document-group-id').val());
+        data.set('document_id', $(this).data('id'));
+        try {
+          const response = await fetch('ministry_api.php?action=delete_ministry_document', {
+            method: 'POST', body: data, credentials: 'same-origin'
+          });
+          const result = await response.json();
+          if (!response.ok || result.status !== 'success') {
+            throw new Error(result.message || 'The document could not be deleted.');
+          }
+          showStatusMessage(escapeHtml(result.message), 'success');
+          await loadMinistryDocuments($('#ministry-document-group-id').val());
+        } catch (error) {
+          showStatusMessage(escapeHtml(error.message), 'error');
+        }
       });
 
       // Close Details Modal
@@ -458,7 +571,7 @@ $canEdit = canEdit();
       </form>
     <?php else: ?>
       <div class="read-only-banner">
-        <strong>Read-Only Mode:</strong> You must be signed in as staff or an administrator to add or modify ministry committee details.
+        <strong>Read-Only Mode:</strong> Only Admin, Developer, and Staff accounts can manage groups or upload documents. Members can view documents for groups they belong to after signing in.
       </div>
     <?php endif; ?>
 
@@ -479,6 +592,24 @@ $canEdit = canEdit();
         <h4 style="color: #64748b; margin: 0 0 0.25rem 0; font-size: 0.85rem; text-transform: uppercase;">Mission & Purpose</h4>
         <p id="modal-mission" style="font-size: 1rem; color: #1e293b; margin: 0; white-space: pre-wrap; line-height: 1.5;"></p>
       </div>
+
+      <section id="ministry-documents-section" class="hidden" style="margin-top: 1.5rem;">
+        <h4 style="color: #64748b; margin: 0 0 0.75rem; font-size: 0.85rem; text-transform: uppercase;">Manuals & Documents</h4>
+        <p>Documents are available only to members of this group and authorized staff. Public visitors cannot view or download them.</p>
+        <?php if ($canEdit): ?>
+          <form id="ministry-document-upload-form" class="ministry-document-upload" enctype="multipart/form-data">
+            <input id="ministry-document-group-id" name="min_comm_id" type="hidden">
+            <label for="ministry-document-label">Document label <span style="font-weight:400;">(optional; applies to each selected file)</span></label>
+            <input id="ministry-document-label" name="document_label" maxlength="50" class="form-control">
+            <label for="ministry-document-files">Files (up to 10 at a time)</label>
+            <input id="ministry-document-files" name="documents[]" type="file" multiple required
+              accept=".pdf,.doc,.docx,.odt,.rtf,.txt,.csv,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg">
+            <p class="muted">Supported formats: PDF, Word, OpenDocument, RTF, text, spreadsheets, presentations, and PNG/JPEG images. Without a label, each document uses its filename.</p>
+            <button type="submit" class="btn btn-primary">Upload Documents</button>
+          </form>
+        <?php endif; ?>
+        <div id="ministry-documents-list" aria-live="polite"></div>
+      </section>
     </div>
   </div>
 

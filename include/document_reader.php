@@ -2,6 +2,7 @@
 require_once __DIR__ . '/auth.php';
 /** @var mysqli $db Provided globally by include/auth.php -> config/db.php */
 require_once __DIR__ . '/document_binary.php';
+require_once __DIR__ . '/ministry_document_access.php';
 requireDocumentAccess();
 
 $documentId = (int)($_GET['document_id'] ?? 0);
@@ -10,8 +11,8 @@ if ($documentId <= 0) {
     exit('Invalid document ID.');
 }
 
-$scope = isMember() ? " AND entity_type = 'member'" : '';
-$stmt = $db->prepare("SELECT document_name, document_mime FROM document_lib WHERE document_id = ?" . $scope);
+$scope = isMember() ? " AND entity_type IN ('member', 'ministry')" : '';
+$stmt = $db->prepare("SELECT document_name, document_mime, entity_type, entity_id FROM document_lib WHERE document_id = ?" . $scope);
 $stmt->bind_param('i', $documentId);
 $stmt->execute();
 $result = $stmt->get_result();
@@ -21,6 +22,10 @@ $stmt->close();
 if (!$document) {
     http_response_code(404);
     exit('Document not found.');
+}
+if ($document['entity_type'] === 'ministry' && !canViewMinistryDocuments($db, (int)$document['entity_id'])) {
+    http_response_code(403);
+    exit('You do not have access to this group document.');
 }
 
 $documentName = $document['document_name'];
