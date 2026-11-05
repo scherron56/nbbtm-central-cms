@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 7.0.8.final using JasperReports Library version 6.19.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="registration_list" columnCount="2" printOrder="Horizontal" pageWidth="612" pageHeight="792" orientation="Landscape" columnWidth="276" columnSpacing="20" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="6fdc5a04-c0f3-4adc-a65c-f4c00c73d2ee">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="MYSQL - nbbtm_central"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<template><![CDATA["cms_styles.jrtx"]]></template>
+	<parameter name="p_prg_evnt_id" class="java.lang.Integer">
+		<parameterDescription><![CDATA[Event Id]]></parameterDescription>
+		<defaultValueExpression><![CDATA[11004]]></defaultValueExpression>
+	</parameter>
+	<queryString language="SQL">
+		<![CDATA[call get_event_registrations($P{p_prg_evnt_id})]]>
+	</queryString>
+	<field name="registration_id" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="registration_id"/>
+		<property name="com.jaspersoft.studio.field.label" value="registration_id"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="prg_evnt_registrations"/>
+	</field>
+	<field name="prg_evnt_id" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="prg_evnt_id"/>
+		<property name="com.jaspersoft.studio.field.label" value="prg_evnt_id"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="prg_evnt_registrations"/>
+	</field>
+	<field name="prg_evnt_name" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="prg_evnt_name"/>
+		<property name="com.jaspersoft.studio.field.label" value="prg_evnt_name"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="programs_events"/>
+	</field>
+	<field name="contact_id" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="contact_id"/>
+		<property name="com.jaspersoft.studio.field.label" value="contact_id"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="prg_evnt_registrations"/>
+	</field>
+	<field name="payment_status" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="payment_status"/>
+		<property name="com.jaspersoft.studio.field.label" value="payment_status"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="prg_evnt_registrations"/>
+	</field>
+	<field name="is_completed" class="java.lang.Boolean">
+		<property name="com.jaspersoft.studio.field.name" value="is_completed"/>
+		<property name="com.jaspersoft.studio.field.label" value="is_completed"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="prg_evnt_registrations"/>
+	</field>
+	<field name="registered_at" class="java.sql.Timestamp">
+		<property name="com.jaspersoft.studio.field.name" value="registered_at"/>
+		<property name="com.jaspersoft.studio.field.label" value="registered_at"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="prg_evnt_registrations"/>
+	</field>
+	<field name="titleabr" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="titleabr"/>
+		<property name="com.jaspersoft.studio.field.label" value="titleabr"/>
+	</field>
+	<field name="titledesc" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="titledesc"/>
+		<property name="com.jaspersoft.studio.field.label" value="titledesc"/>
+	</field>
+	<field name="first_name" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="first_name"/>
+		<property name="com.jaspersoft.studio.field.label" value="first_name"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="contacts"/>
+	</field>
+	<field name="last_name" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="last_name"/>
+		<property name="com.jaspersoft.studio.field.label" value="last_name"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="contacts"/>
+	</field>
+	<field name="n_sufix" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="n_sufix"/>
+		<property name="com.jaspersoft.studio.field.label" value="n_sufix"/>
+	</field>
+	<field name="registered_full_name" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="registered_full_name"/>
+		<property name="com.jaspersoft.studio.field.label" value="registered_full_name"/>
+	</field>
+	<field name="registered_short_name" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="registered_short_name"/>
+		<property name="com.jaspersoft.studio.field.label" value="registered_short_name"/>
+	</field>
+	<variable name="total_pages" class="java.lang.Integer">
+		<variableExpression><![CDATA[$V{PAGE_NUMBER}]]></variableExpression>
+	</variable>
+	<group name="Payment Status" isReprintHeaderOnEachPage="true">
+		<groupExpression><![CDATA[$F{payment_status}]]></groupExpression>
+		<groupHeader>
+			<band height="82">
+				<textField>
+					<reportElement x="0" y="20" width="241" height="30" uuid="06dfca9e-7432-43ed-816c-5e078c87eec3"/>
+					<textFieldExpression><![CDATA[$F{payment_status}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="0" y="60" width="100" height="15" uuid="4f2c9426-9625-4ec9-a30e-2b2b4af736d2"/>
+					<textElement>
+						<font size="12" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Registered Name]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="298" y="60" width="100" height="15" uuid="7667bd66-6dc0-494a-9d9d-9f7652bf60a0"/>
+					<textElement>
+						<font size="12" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Registered Name]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="174" y="60" width="27" height="15" uuid="000691e5-a8e7-4e3b-a21a-91170c8ffcbc"/>
+					<textElement textAlignment="Center">
+						<font size="12" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[1]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="217" y="60" width="27" height="15" uuid="55754b07-cc2d-48a4-afdd-0a5eb7394f7c"/>
+					<textElement textAlignment="Center">
+						<font size="12" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[2
+]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="471" y="60" width="27" height="15" uuid="67437a43-db23-4e8a-8603-0b530d636caf"/>
+					<textElement textAlignment="Center">
+						<font size="12" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[1]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="514" y="60" width="27" height="15" uuid="10cb3c5f-ed39-4f33-b876-9e709f4148c2"/>
+					<textElement textAlignment="Center">
+						<font size="12" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[2
+]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="9">
+				<frame>
+					<reportElement x="3" y="2" width="567" height="1" uuid="395a6642-3c52-43ac-a877-4dc3384c9f83"/>
+					<box>
+						<pen lineWidth="1.0" lineStyle="Dashed"/>
+					</box>
+				</frame>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<pageHeader>
+		<band height="148" splitType="Stretch">
+			<image scaleImage="FillFrame">
+				<reportElement x="0" y="3" width="570" height="97" uuid="ada9e37a-f82e-4849-8d99-47da3814dfe9"/>
+				<imageExpression><![CDATA[$V{PAGE_NUMBER} == 1 
+? "/var/www/html/images/nbbtm header - with addr.png" 
+: "/var/www/html/images/nbbtm header - no addr.png"]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement x="6" y="95" width="565" height="30" uuid="29a924e5-33dc-4d83-925f-4ad34ad01005"/>
+				<textElement textAlignment="Center">
+					<font isItalic="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{prg_evnt_name}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="125" width="571" height="23" uuid="93a1c003-6847-402b-9d54-c63cb13a8245"/>
+				<textElement textAlignment="Center"/>
+				<text><![CDATA[Check-In]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="41" splitType="Stretch">
+			<frame>
+				<reportElement x="3" y="4" width="267" height="27" uuid="e7271e19-b5df-42b9-9bbc-0ad5fec64fd3"/>
+				<box>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+				</box>
+				<rectangle>
+					<reportElement x="219" y="3" width="20" height="16" uuid="2ed1ff02-e55f-416c-a12d-c3d77059e8aa"/>
+				</rectangle>
+				<textField>
+					<reportElement x="-2" y="3" width="160" height="16" uuid="23d9a5e1-8d82-4c33-abdb-ee3caa85780a"/>
+					<textElement verticalAlignment="Middle">
+						<font size="12"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{registered_short_name}]]></textFieldExpression>
+				</textField>
+				<rectangle>
+					<reportElement x="178" y="3" width="20" height="16" uuid="465b5ac8-d9a5-49c7-88ae-57b28a821ce0"/>
+				</rectangle>
+			</frame>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="32" splitType="Stretch">
+			<textField>
+				<reportElement positionType="Float" isPrintRepeatedValues="false" x="350" y="17" width="180" height="14" uuid="29131da7-4ee0-4fc4-b44b-405890f1cfab"/>
+				<textElement textAlignment="Right">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER} + " of"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement positionType="Float" x="532" y="17" width="30" height="14" uuid="94de8070-791a-4155-8f25-151106279fdb"/>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{total_pages}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement style="Details" x="3" y="17" width="134" height="15" uuid="59ab237c-30b0-4a30-874f-5982767cccf5"/>
+				<textElement>
+					<font size="9" isBold="false" isItalic="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Report Date: " +TODAY( )]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>
