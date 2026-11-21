@@ -1,13 +1,14 @@
 <?php
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
-use Dotenv\Dotenv;
 
-require __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../config/env.php';
 
-// Load variables from .env
-$dotenv = Dotenv::createImmutable(__DIR__);
-$dotenv->load();
+function nbbtmMailerEnv($key, $default = '') {
+    $value = $_ENV[$key] ?? $_SERVER[$key] ?? getenv($key);
+    return (is_string($value) && $value !== '') ? $value : $default;
+}
 
 /**
  * Send an email via Brevo SMTP with dynamic recipients, senders, and attachments.

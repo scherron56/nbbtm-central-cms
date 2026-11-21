@@ -141,6 +141,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!empty($recipientsToSend) && $subject && $rawBody) {
         $successCount = 0;
         $failCount = 0;
+        $failureErrors = [];
 
         // Allow rich email formatting tags including inline styling and spans
         $allowedTags = '<p><br><strong><b><em><i><u><s><h1><h2><h3><h4><h5><h6><ul><ol><li><a><span><div><hr><table><tbody><tr><td><th>';
@@ -210,6 +211,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $ccEmails
                 );
                 (!empty($result['success'])) ? $successCount++ : $failCount++;
+                if (empty($result['success']) && !empty($result['error'])) {
+                    $failureErrors[] = $result['error'];
+                }
             } else {
                 $headers  = "MIME-Version: 1.0\r\n";
                 $headers .= "Content-type: text/html; charset=UTF-8\r\n";
@@ -224,6 +228,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $message = "Dispatch complete: <strong>{$successCount}</strong> sent successfully, <strong>{$failCount}</strong> failed.";
+        if (!empty($failureErrors)) {
+            $message .= '<br><span class="text-danger">' . htmlspecialchars(trim($failureErrors[0])) . '</span>';
+        }
         $statusClass = $failCount > 0 ? 'text-danger' : 'text-success';
     } else {
         $message = "Please select at least one recipient and fill in all required fields.";
