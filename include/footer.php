@@ -72,6 +72,12 @@ $isLoggedIn = isset($_SESSION['user_id']) && !empty($_SESSION['user_id']);
               <li><a href="ministry_mailer.php" class="<?= ($currentPage === 'ministry_mailer.php') ? 'active' : '' ?>">Send Email(s) - Ministries & Committees</a></li>
             </ul>
 
+            <span class="footer-subheading">Text Messages</span>
+            <ul>
+              <li><a href="admin_sms.php" class="<?= ($currentPage === 'admin_sms.php') ? 'active' : '' ?>">Send SMS - Contacts</a></li>
+              <li><a href="ministry_sms.php" class="<?= ($currentPage === 'ministry_sms.php') ? 'active' : '' ?>">Send SMS - Ministries & Committees</a></li>
+            </ul>
+
             <span class="footer-subheading">Reports</span>
             <ul>
               <li><a href="reporting/admin_reports.php" class="<?= ($currentPage === 'admin_reports.php') ? 'active' : '' ?>">Run Jasper Reports</a></li>
