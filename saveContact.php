@@ -24,11 +24,32 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 
 // Delete Attachment action using document_lib
 if (isset($_POST['action']) && $_POST['action'] === 'delete_attachment') {
-    $documentId = (int)($_POST['document_id'] ?? 0);
-    $stmt = $db->prepare("DELETE FROM document_lib WHERE document_id = ? AND entity_type = 'contact'");
-    $stmt->bind_param("i", $documentId);
-    $stmt->execute();
-    $stmt->close();
+    $documentId = filter_var($_POST['document_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $contactId = filter_var($_POST['contact_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($documentId === false || $contactId === false) {
+        http_response_code(400);
+        echo json_encode(["status" => "error", "message" => "Invalid document or contact selected."]);
+        exit;
+    }
+
+    try {
+        $stmt = $db->prepare("DELETE FROM document_lib WHERE document_id = ? AND entity_type = 'contact' AND entity_id = ?");
+        $stmt->bind_param("ii", $documentId, $contactId);
+        $stmt->execute();
+        $deleted = $stmt->affected_rows;
+        $stmt->close();
+    } catch (mysqli_sql_exception $e) {
+        error_log("Contact document deletion failed: " . $e->getMessage());
+        http_response_code(500);
+        echo json_encode(["status" => "error", "message" => "Unable to delete the document. Please try again."]);
+        exit;
+    }
+
+    if ($deleted === 0) {
+        http_response_code(404);
+        echo json_encode(["status" => "error", "message" => "Document not found for this contact."]);
+        exit;
+    }
     echo json_encode(["status" => "success", "message" => "Document removed."]);
     exit;
 }

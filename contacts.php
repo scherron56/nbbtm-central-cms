@@ -298,7 +298,7 @@ $(document).ready(function() {
             <td style="text-align:right;">
               <a href="${viewUrl}" class="btn btn-sm btn-secondary" target="_blank">Read</a>
               <a href="${downloadUrl}" class="btn btn-sm btn-primary" target="_blank">Download</a>
-              <button type="button" class="btn btn-sm btn-danger btnDeleteAttachment" data-id="${att.attachment_id}" ${!CAN_EDIT ? 'disabled' : ''}>Delete</button>
+              <button type="button" class="btn btn-sm btn-danger btnDeleteAttachment" data-id="${att.document_id}" data-contact-id="${$('#contact_id').val()}" ${!CAN_EDIT ? 'disabled' : ''}>Delete</button>
             </td>
           </tr>
         `);
@@ -308,20 +308,32 @@ $(document).ready(function() {
 
   $(document).on('click', '.btnDeleteAttachment', function() {
     if (!confirm('Are you sure you want to remove this document?')) return;
-    let attId = $(this).data('id');
+    const $button = $(this);
+    const $row = $button.closest('tr');
+    $button.prop('disabled', true);
 
     $.ajax({
       url: 'saveContact.php',
       type: 'POST',
-      data: { action: 'delete_attachment', attachment_id: attId },
+      data: { action: 'delete_attachment', document_id: $button.data('id'), contact_id: $button.data('contact-id') },
       dataType: 'json',
       success: function(res) {
         if (res.status === 'success') {
+          $row.remove();
+          if (!$('#existingAttachmentsTable tbody tr').length) {
+            $('#existingAttachmentsTable').hide();
+            $('#noAttachmentsMsg').show();
+          }
           showStatusMessage('Document deleted.', 'success');
-          $('#contactID').trigger('change');
         } else {
           showStatusMessage(res.message || 'Failed to delete attachment.', 'error');
         }
+      },
+      error: function(xhr) {
+        showStatusMessage(xhr.responseJSON?.message || 'Failed to delete attachment. Please try again.', 'error');
+      },
+      complete: function() {
+        $button.prop('disabled', false);
       }
     });
   });
